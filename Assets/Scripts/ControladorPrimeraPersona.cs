@@ -14,7 +14,13 @@ public class ControladorPrimeraPersona : MonoBehaviour
     [Header("Velocidades (m/s)")]
     [SerializeField] float velocidadCaminar = 3.2f;
     [SerializeField] float velocidadCorrer = 5.4f;
+    [SerializeField] float velocidadAgachado = 1.6f;
     [SerializeField] float gravedad = -20f;
+
+    [Header("Agacharse (mantener Ctrl)")]
+    [SerializeField] float alturaAgachado = 1.0f;
+    [SerializeField] float alturaCamaraAgachado = 0.8f;
+    [SerializeField] float rapidezAgacharse = 10f;
 
     [Header("Mirada")]
     [SerializeField] float sensibilidad = 0.12f;
@@ -24,9 +30,20 @@ public class ControladorPrimeraPersona : MonoBehaviour
     float velocidadVertical;
     float giroVertical;
 
+    // Alturas de pie: se leen de la escena para no repetir los números en el código.
+    float alturaDePie;
+    float alturaCamaraDePie;
+    float alturaActual;
+
+    // Otros scripts (por ejemplo el daño por humo) podrán preguntar si el jugador va agachado.
+    public bool EstaAgachado { get; private set; }
+
     void Awake()
     {
         controlador = GetComponent<CharacterController>();
+        alturaDePie = controlador.height;
+        alturaCamaraDePie = camara.localPosition.y;
+        alturaActual = alturaDePie;
     }
 
     void OnEnable()
@@ -47,6 +64,7 @@ public class ControladorPrimeraPersona : MonoBehaviour
     void Update()
     {
         Mirar();
+        Agacharse();
         Mover();
     }
 
@@ -63,7 +81,15 @@ public class ControladorPrimeraPersona : MonoBehaviour
     void Mover()
     {
         Vector2 entrada = accionMover.action.ReadValue<Vector2>();
-        float velocidad = accionCorrer.action.IsPressed() ? velocidadCorrer : velocidadCaminar;
+        float velocidad = velocidadCaminar;
+        if (EstaAgachado)
+        {
+            velocidad = velocidadAgachado;
+        }
+        else if (accionCorrer.action.IsPressed())
+        {
+            velocidad = velocidadCorrer;
+        }
 
         // Convierte la tecla pulsada en una dirección según hacia dónde mira el jugador.
         Vector3 direccion = transform.right * entrada.x + transform.forward * entrada.y;
@@ -78,6 +104,45 @@ public class ControladorPrimeraPersona : MonoBehaviour
         movimiento.y = velocidadVertical;
 
         controlador.Move(movimiento * Time.deltaTime);
+    }
+
+    void Agacharse()
+    {
+        bool quiereAgacharse = Keyboard.current != null && Keyboard.current.ctrlKey.isPressed;
+
+        // Al soltar Ctrl solo se levanta si no hay un techo o una mesa encima.
+        if (quiereAgacharse)
+        {
+            EstaAgachado = true;
+        }
+        else if (EstaAgachado && PuedeLevantarse())
+        {
+            EstaAgachado = false;
+        }
+
+        // Lerp con Time.deltaTime hace el cambio suave en lugar de un salto brusco.
+        float alturaObjetivo = EstaAgachado ? alturaAgachado : alturaDePie;
+        alturaActual = Mathf.Lerp(alturaActual, alturaObjetivo, rapidezAgacharse * Time.deltaTime);
+
+        // El pivote está en los pies: el centro de la cápsula siempre queda a media altura.
+        controlador.height = alturaActual;
+        controlador.center = new Vector3(0f, alturaActual / 2f, 0f);
+
+        // La cámara baja en la misma proporción que la cápsula.
+        float progreso = Mathf.InverseLerp(alturaDePie, alturaAgachado, alturaActual);
+        Vector3 posicionCamara = camara.localPosition;
+        posicionCamara.y = Mathf.Lerp(alturaCamaraDePie, alturaCamaraAgachado, progreso);
+        camara.localPosition = posicionCamara;
+    }
+
+    bool PuedeLevantarse()
+    {
+        // Lanza una esfera hacia arriba desde la cabeza agachada hasta la altura de pie.
+        float radio = controlador.radius * 0.9f;
+        Vector3 origen = transform.position + Vector3.up * (alturaActual - radio);
+        float distancia = alturaDePie - alturaActual;
+        return !Physics.SphereCast(origen, radio, Vector3.up, out _, distancia,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
     }
 
     // CharacterController impide mover al jugador directamente: se apaga, se mueve y se enciende.

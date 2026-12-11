@@ -1,5 +1,5 @@
-using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class LucesAlarma : MonoBehaviour
 {
@@ -7,7 +7,8 @@ public class LucesAlarma : MonoBehaviour
     [SerializeField] Light sol;
     [SerializeField] float intensidadMaxima = 4f;
     [SerializeField] float velocidad = 2f;
-    [SerializeField] float intendidadSolEmergencia = 0.4f;
+    [FormerlySerializedAs("intendidadSolEmergencia")]
+    [SerializeField] float intensidadSolEmergencia = 0.4f;
     [SerializeField] float intensidadCieloEmergencia = 0.3f;
 
     bool activas;
@@ -23,7 +24,7 @@ public class LucesAlarma : MonoBehaviour
     public void Activar()
     {
         activas = true;
-        sol.intensity = intendidadSolEmergencia;
+        sol.intensity = intensidadSolEmergencia;
 
         RenderSettings.ambientIntensity = intensidadCieloEmergencia;
         DynamicGI.UpdateEnvironment();
