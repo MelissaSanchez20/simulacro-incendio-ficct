@@ -4,7 +4,8 @@ using UnityEngine.InputSystem;
 
 // Interacción del jugador con la tecla E:
 // - personas que necesitan ayuda (desorientadas o heridas): al pulsar E empiezan a seguir al jugador;
-// - pulsadores de alarma (misión extra): al pulsar E se activan.
+// - pulsadores de alarma (misión extra): al pulsar E se activan;
+// - extintores: al pulsar E se recogen (Extintor).
 // Busca lo más cercano que esté delante del jugador y muestra el aviso "Pulsa E..." correspondiente.
 // No usa Raycast: recorre la lista de personas del GestorEmergencia (son pocas)
 // y mide distancia y ángulo, así no depende de los colliders de las personas.
@@ -27,6 +28,8 @@ public class InteraccionJugador : MonoBehaviour
 
     float tiempoMensaje;   // segundos que le quedan al mensaje "te sigue"
     PulsadorAlarma[] pulsadores;
+    ExtintorRecogible[] extintores;
+    Extintor extintor;   // el del jugador
 
     void Awake()
     {
@@ -45,6 +48,8 @@ public class InteraccionJugador : MonoBehaviour
     {
         // Los pulsadores no aparecen ni desaparecen durante el juego: basta buscarlos una vez.
         pulsadores = FindObjectsByType<PulsadorAlarma>();
+        extintores = FindObjectsByType<ExtintorRecogible>();
+        extintor = GetComponent<Extintor>();
     }
 
     void Update()
@@ -89,6 +94,17 @@ public class InteraccionJugador : MonoBehaviour
             return;
         }
 
+        ExtintorRecogible recogible = BuscarExtintor();
+        if (recogible != null)
+        {
+            MostrarAviso(recogible.MensajeInteraccion);
+            if (pulsoE)
+            {
+                recogible.Recoger(extintor);
+            }
+            return;
+        }
+
         MostrarAviso("");
     }
 
@@ -103,6 +119,22 @@ public class InteraccionJugador : MonoBehaviour
             if (pulsador.SePuedeActivar && EstaAlAlcance(pulsador.transform.position))
             {
                 return pulsador;
+            }
+        }
+        return null;
+    }
+
+    ExtintorRecogible BuscarExtintor()
+    {
+        if (extintores == null || extintor == null)
+        {
+            return null;
+        }
+        foreach (ExtintorRecogible recogible in extintores)
+        {
+            if (recogible.Disponible && EstaAlAlcance(recogible.transform.position))
+            {
+                return recogible;
             }
         }
         return null;
