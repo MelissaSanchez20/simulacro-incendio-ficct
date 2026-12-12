@@ -38,6 +38,21 @@ public class SaludJugador : MonoBehaviour
         tiempoEnLlamas = segundosEnLlamas;
     }
  
+    // Daño directo (por ejemplo, el humo: DanoPorHumo). La cantidad ya viene multiplicada por Time.deltaTime.
+    public void RecibirDano(float cantidad)
+    {
+        if (derrotado)
+        {
+            return;
+        }
+        vida -= cantidad;
+        barraVida.value = vida;
+        if (vida <= 0f)
+        {
+            Perder();
+        }
+    }
+ 
     void Update()
     {
         if (derrotado)
