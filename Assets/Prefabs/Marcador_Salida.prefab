@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 3982656455096860097}
   - component: {fileID: 9130992440023732715}
   - component: {fileID: 2042461470483233117}
+  - component: {fileID: 1660844835901268822}
   m_Layer: 6
   m_Name: Marcador_Salida
   m_TagString: Untagged
@@ -302,7 +303,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a570a65eb304f497f9dfe522d1ee2859, type: 2}
+  - {fileID: 2100000, guid: e69b7c7e763ff5d4c9be740377e91fee, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -356,3 +357,25 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 0}
+--- !u!114 &1660844835901268822
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8405271746935510601}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eca160959f620b24a89c5181a22269f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SenalSalida
+  estadoInicial: 0
+  bloqueadaEnEmergencia: 0
+  colorNormal: {r: 0.1, g: 0.7, b: 0.25, a: 1}
+  intensidadNormal: 1
+  colorEmergencia: {r: 0.1, g: 1, b: 0.3, a: 1}
+  intensidadEmergencia: 4
+  velocidadEmergencia: 3
+  colorBloqueada: {r: 1, g: 0.08, b: 0.08, a: 1}
+  intensidadBloqueada: 5
+  velocidadBloqueada: 10
