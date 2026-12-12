@@ -1,9 +1,10 @@
 using UnityEngine;
 using UnityEngine.Serialization;
 
+// Luces de emergencia rojas: apagadas hasta que empieza la emergencia; entonces laten.
+// Usa todas las luces hijas de este objeto (una o varias por piso).
 public class LucesAlarma : MonoBehaviour
 {
-    [SerializeField] Light[] luces;
     [SerializeField] Light sol;
     [SerializeField] float intensidadMaxima = 4f;
     [SerializeField] float velocidad = 2f;
@@ -11,10 +12,13 @@ public class LucesAlarma : MonoBehaviour
     [SerializeField] float intensidadSolEmergencia = 0.4f;
     [SerializeField] float intensidadCieloEmergencia = 0.3f;
 
+    Light[] luces;
     bool activas;
 
     void Awake()
     {
+        // Toma todas las luces hijas: así se pueden agregar luces de emergencia sin tocar el Inspector.
+        luces = GetComponentsInChildren<Light>(true);
         foreach (Light luz in luces)
         {
             luz.enabled = false;
