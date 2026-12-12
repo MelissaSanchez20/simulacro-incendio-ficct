@@ -136,7 +136,3 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
-
-# Claude Code
-.claude/
-CLAUDE.md
