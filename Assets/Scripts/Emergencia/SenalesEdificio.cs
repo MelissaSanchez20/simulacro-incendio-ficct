@@ -11,7 +11,7 @@ public class SenalesEdificio : MonoBehaviour
     {
         // Busca en toda la escena (no solo en los hijos): las señales de la planta baja
         // están dentro de PlantaBaja/Senales y las demás dentro de este objeto.
-        senales = FindObjectsByType<SenalSalida>(FindObjectsSortMode.None);
+        senales = FindObjectsByType<SenalSalida>();
     }
 
     // Se llama desde el UnityEvent de GestorEmergencia.

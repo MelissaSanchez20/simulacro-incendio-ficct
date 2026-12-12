@@ -10,8 +10,8 @@ using UnityEngine.Events;
 // Además repara el evento:
 // - quita las filas repetidas (mismo objeto y mismo método), que aparecen al pulsar + sin querer
 //   porque Unity copia la última fila;
-// - quita las filas sin función (quedan así si se suelta un objeto en la fila equivocada);
-// - agrega Evacuar para cada persona de la escena que no lo tenga.
+// - quita las filas sin función (quedan así si se suelta un objeto en la fila equivocada).
+// (Las personas ya no van en el evento: se registran solas en GestorEmergencia.)
 public static class ConectarCorteDeLuz
 {
     [MenuItem("FICCT/Conectar corte de luz")]
@@ -71,8 +71,6 @@ public static class ConectarCorteDeLuz
             UnityEventTools.AddVoidPersistentListener(evento, lucesEdificio.Cortar);
         }
 
-        int personasAgregadas = AgregarPersonasFaltantes(evento);
-
         EditorUtility.SetDirty(gestor);
         EditorSceneManager.MarkSceneDirty(gestor.gameObject.scene);
         Selection.activeGameObject = gestor.gameObject;
@@ -82,36 +80,7 @@ public static class ConectarCorteDeLuz
         {
             mensaje += " Se quitaron " + quitadas + " fila(s) repetida(s) o sin función.";
         }
-        if (personasAgregadas > 0)
-        {
-            mensaje += " Se agregó Evacuar para " + personasAgregadas + " persona(s).";
-        }
         Debug.Log(mensaje + " Guarda la escena (Ctrl+S).");
-    }
-
-    // Cada PersonaEvacuando de la escena tiene que recibir la orden de evacuar.
-    static int AgregarPersonasFaltantes(UnityEvent evento)
-    {
-        int agregadas = 0;
-        PersonaEvacuando[] personas = Object.FindObjectsByType<PersonaEvacuando>(FindObjectsSortMode.None);
-        foreach (PersonaEvacuando persona in personas)
-        {
-            bool tieneFila = false;
-            for (int i = 0; i < evento.GetPersistentEventCount(); i++)
-            {
-                if (evento.GetPersistentTarget(i) == persona && evento.GetPersistentMethodName(i) == "Evacuar")
-                {
-                    tieneFila = true;
-                }
-            }
-
-            if (!tieneFila)
-            {
-                UnityEventTools.AddVoidPersistentListener(evento, persona.Evacuar);
-                agregadas++;
-            }
-        }
-        return agregadas;
     }
 
     // Recorre de atrás hacia adelante para que borrar una fila no cambie el índice de las que faltan revisar.
