@@ -186,12 +186,18 @@ public class PersonaEvacuando : MonoBehaviour
                 break;
 
             case Fase.HaciaSalida:
-                // Si la salida quedó cortada (por ejemplo, por el fuego), el NavMesh no encuentra
-                // un camino completo: en ese caso va directo al punto de encuentro por otro lado.
-                bool caminoCortado = !agente.pathPending && agente.pathStatus != NavMeshPathStatus.PathComplete;
-                if (Llego() || caminoCortado)
+                if (Llego())
                 {
                     IrAlPuntoDeEncuentro();
+                    break;
+                }
+                // Si un obstáculo (derrumbe, fuego) cortó el NavMesh, el agente ya no tiene un camino
+                // completo hasta su salida: recalcula y elige otra salida que siga libre.
+                // Si no queda ninguna, va directo al punto de encuentro por donde pueda.
+                bool caminoCortado = !agente.pathPending && agente.pathStatus != NavMeshPathStatus.PathComplete;
+                if (caminoCortado)
+                {
+                    IrASalida();
                 }
                 break;
 
