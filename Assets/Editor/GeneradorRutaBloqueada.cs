@@ -4,16 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.AI;
 
-// Herramienta de editor para la etapa 11 (ruta bloqueada).
-// Se usa desde el menú FICCT > Generar ruta bloqueada y después se guarda la escena.
-//
-// Crea `RutaBloqueada_SalidaPrincipal` dentro de Emergencia, delante de la salida principal
-// (lado del pasillo, x 0.2..1.8, z 7.5..10.5: la puerta mide 1 m y está en z 8.5..9.5):
-// - NavMeshObstacle con Carve (apagado hasta el derrumbe) y BoxCollider sólido del mismo tamaño;
-// - `Escombros`: bloques con el material de las paredes (ocultos hasta el derrumbe);
-// - la señal Senal_SalidaPrincipal, que pasa a Bloqueada;
-// - el texto TextoAlerta en el HUD (arriba al centro).
-// Se puede usar más de una vez: no duplica nada.
+
 public static class GeneradorRutaBloqueada
 {
     const string nombre = "RutaBloqueada_SalidaPrincipal";

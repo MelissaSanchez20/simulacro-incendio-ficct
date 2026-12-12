@@ -2,23 +2,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// Herramienta de editor: agrega los pisos 2, 3 y 4, la escalera y el techo sobre la planta baja.
-// Se usa una sola vez desde el menú FICCT > Generar pisos superiores y después se guarda la escena.
-//
-// Cada piso mide 3 m (lo mismo que las paredes): el piso N empieza en y = 3 * (N - 1).
-// Los pisos de arriba repiten la distribución de la planta baja (aulas, laboratorio, pasillo),
-// pero sin salidas a la calle: para evacuar hay que bajar por la escalera.
-//
-// Escalera (zona norte, x 24..36, z 12..18), vista desde arriba:
-//   z 18 ┌───────────────────────────────┐  fachada norte
-//        │ B │  tramo: 12 escalones  ──► │ C │   B = descanso oeste (se sube desde aquí)
-//   z 16 ├───┴═══════ baranda ══════════┴───┤   C = descanso este (aquí se llega)
-//        │   zona libre hacia el pasillo     │
-//   z 12 └──── puerta al pasillo (x 27) ─────┘
-//        x 24  28                         34  36
-// Los tramos de todos los pisos van uno encima del otro: entre un tramo y el de arriba quedan
-// 2.75 m libres, así que se puede pasar de pie. Las losas de los pisos de arriba tienen un hueco
-// sobre el carril de la escalera (x 28..34, z 16..18).
+
 public static class GeneradorPisosSuperiores
 {
     const string rutaPrefabs = "Assets/Prefabs/";

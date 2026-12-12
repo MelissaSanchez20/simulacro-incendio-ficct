@@ -3,16 +3,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// Herramienta de editor para la etapa 10 (extintor).
-// Se usa desde el menú FICCT > Generar extintor y después se guarda la escena.
-//
-// 1. Marca como grandes (no se apagan) los 3 fuegos del laboratorio: hay químicos.
-//    Los del Aula 1 y el pasillo quedan pequeños: se apagan con el extintor.
-// 2. Crea `Extintores` dentro de Emergencia con 2 extintores para recoger con E:
-//    planta baja (pasillo, junto a la salida principal) y piso 3 (pasillo).
-// 3. En la cámara del Jugador: el extintor en la mano (oculto hasta recogerlo) y el chorro de partículas.
-// 4. Agrega Extintor al Jugador y crea en el HUD el texto TextoExtintor (abajo a la derecha).
-// Se puede usar más de una vez: no duplica nada.
+
 public static class GeneradorExtintor
 {
     const string rutaMaterialRojo = "Assets/Materiales/Mat_Alarma.mat";

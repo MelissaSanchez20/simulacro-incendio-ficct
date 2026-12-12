@@ -2,16 +2,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// Herramienta de editor: coloca las luces del edificio en los 4 pisos.
-// Se usa una sola vez desde el menú FICCT > Generar luces y después se guarda la escena.
-//
-// - Luces normales (blancas): una por aula/laboratorio/zona de escalera y tres en el pasillo de cada piso.
-//   Van dentro del objeto nuevo `LucesEdificio`, que las corta al iniciar la emergencia.
-// - Luces de emergencia (rojas): pasillo y escalera de cada piso. Van dentro del `LucesAlarma`
-//   que ya existe, que las enciende y las hace latir al iniciar la emergencia.
-//
-// Todas son focos (Spot) que apuntan hacia abajo desde el techo de cada piso: una luz puntual
-// atravesaría la losa e iluminaría también el piso de arriba.
+
 public static class GeneradorLuces
 {
     const float alturaPiso = 3f;

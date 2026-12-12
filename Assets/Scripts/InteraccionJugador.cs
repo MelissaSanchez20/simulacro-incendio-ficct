@@ -74,7 +74,11 @@ public class InteraccionJugador : MonoBehaviour
         PersonaEvacuando persona = BuscarPersonaQueNecesitaAyuda();
         if (persona != null)
         {
-            MostrarAviso(mensajeAyudar);
+            // Si vale puntos, el aviso dice quién es: "Pulsa E para que te siga (Decano, 100 pts)".
+            bool conPuntos = persona.Puntos > 0 && persona.NombreVisible.Length > 0;
+            MostrarAviso(conPuntos
+                ? mensajeAyudar + " (" + persona.NombreVisible + ", " + persona.Puntos + " pts)"
+                : mensajeAyudar);
             if (pulsoE)
             {
                 persona.SeguirA(transform);

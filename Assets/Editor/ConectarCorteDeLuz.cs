@@ -5,13 +5,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Events;
 
-// Herramienta de editor: agrega LucesEdificio.Cortar al evento "Al Iniciar Emergencia" de GestorEmergencia.
-// Hace lo mismo que el botón + del Inspector, pero sin arrastrar nada.
-// Además repara el evento:
-// - quita las filas repetidas (mismo objeto y mismo método), que aparecen al pulsar + sin querer
-//   porque Unity copia la última fila;
-// - quita las filas sin función (quedan así si se suelta un objeto en la fila equivocada).
-// (Las personas ya no van en el evento: se registran solas en GestorEmergencia.)
+
 public static class ConectarCorteDeLuz
 {
     [MenuItem("FICCT/Conectar corte de luz")]

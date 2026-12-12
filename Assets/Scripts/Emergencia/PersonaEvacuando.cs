@@ -15,6 +15,8 @@ using UnityEngine.AI;
 // Entonces lo sigue; al llegar cerca de una salida queda rescatada y sigue sola al punto de encuentro.
 // Persona herida (atrapada): igual que la desorientada, pero no hace rutina (está quieta desde el
 // principio), se pinta de naranja y al seguir al jugador camina más despacio.
+// Puntaje: algunas personas (decano, docentes, estudiantes atrapados) valen puntos al rescatarlas.
+// GestorMisiones suma los puntos de las rescatadas; EtiquetaPersona muestra el nombre y los puntos.
 public class PersonaEvacuando : MonoBehaviour
 {
     enum Fase { Rutina, Reaccionando, HaciaSalida, HaciaPuntoEncuentro, ASalvo, EsperandoAyuda, Siguiendo }
@@ -61,6 +63,12 @@ public class PersonaEvacuando : MonoBehaviour
     [SerializeField] Color colorHerida = new Color(1f, 0.45f, 0.1f);
     [SerializeField] float velocidadHerida = 2.2f;
 
+    [Header("Puntaje")]
+    [Tooltip("Nombre que ve el jugador (\"Decano\", \"Docente\"...). Vacío = persona común.")]
+    [SerializeField] string nombreVisible = "";
+    [Tooltip("Puntos que suma el jugador al rescatarla (guiarla hasta una salida).")]
+    [SerializeField] int puntos;
+
     [Header("Animación")]
     [SerializeField] float alturaRebote = 0.12f;
     [SerializeField] float pasosPorSegundo = 3f;
@@ -86,6 +94,9 @@ public class PersonaEvacuando : MonoBehaviour
     public bool NecesitaAyuda => fase == Fase.EsperandoAyuda;
     public bool SiguiendoAlJugador => fase == Fase.Siguiendo;
     public bool Rescatada { get; private set; }
+    public string NombreVisible => nombreVisible;
+    public int Puntos => puntos;
+    public int PuntosObtenidos => Rescatada ? puntos : 0;
 
     void Awake()
     {
@@ -233,7 +244,7 @@ public class PersonaEvacuando : MonoBehaviour
             guia = null;
             agente.stoppingDistance = distanciaDetencionOriginal;
             agente.speed = velocidadEvacuacion;
-            PintarCuerpo(Color.white);
+            QuitarPintura();
             IrAlPuntoDeEncuentro();
             return;
         }
@@ -275,7 +286,6 @@ public class PersonaEvacuando : MonoBehaviour
     }
 
     // Cambia el color solo de esta persona (MaterialPropertyBlock), sin tocar el material compartido.
-    // Color.white devuelve el color normal, porque el material multiplica su textura por _BaseColor.
     void PintarCuerpo(Color color)
     {
         Renderer render = cuerpo.GetComponent<Renderer>();
@@ -287,6 +297,16 @@ public class PersonaEvacuando : MonoBehaviour
         render.GetPropertyBlock(bloque);
         bloque.SetColor(idColorBase, color);
         render.SetPropertyBlock(bloque);
+    }
+
+    // Vuelve al color de su propio material (el traje del decano, la camisa de un docente...).
+    void QuitarPintura()
+    {
+        Renderer render = cuerpo.GetComponent<Renderer>();
+        if (render != null)
+        {
+            render.SetPropertyBlock(null);
+        }
     }
 
     void ActualizarRutina()

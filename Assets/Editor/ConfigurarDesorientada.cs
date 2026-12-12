@@ -3,14 +3,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// Herramienta de editor para la etapa 7 (persona desorientada + tecla E).
-// Se usa desde el menú FICCT > Configurar persona desorientada y después se guarda la escena.
-//
-// 1. Marca como desorientada a Persona_P2_4_Aula3 (está sola en el Aula 3 del piso 2:
-//    el jugador tiene que subir a buscarla).
-// 2. Agrega InteraccionJugador al Jugador y le asigna la cámara y el controlador.
-// 3. Crea en el HUD el texto TextoInteraccion ("Pulsa E...") y se lo asigna.
-// Se puede usar más de una vez: no duplica componentes ni textos.
+
 public static class ConfigurarDesorientada
 {
     const string nombrePersona = "Persona_P2_4_Aula3";

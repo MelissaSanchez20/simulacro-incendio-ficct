@@ -64,11 +64,33 @@ las misiones extra cumplidas y si el simulacro salió bien o mal. Se reinicia co
 
 La lista de misiones aparece arriba a la derecha desde que suena la alarma.
 
+### Oficina del decano y puntaje
+
+La planta baja tiene un cuarto nuevo: la **oficina del decano** (Decanato), un anexo pegado a la fachada
+norte al que se entra por el Aula 3 (cartel "DECANATO" sobre la puerta).
+
+Algunas personas valen puntos al rescatarlas, es decir, al guiarlas con **E** hasta una salida. Llevan un cartel
+flotante con su nombre y sus puntos, que se pone verde cuando quedan rescatadas:
+
+| Persona | Dónde | Aspecto | Puntos |
+|---|---|---|---|
+| Decano | Planta baja, oficina del decano (desorientado) | Docente de piel morena, traje oscuro y corbata roja | **100** |
+| Docente | Piso 3, Aula 2 (desorientado) | Camisa azul | 50 |
+| Docente | Piso 4, Aula 3 (herido, camina despacio) | Camisa verde | 50 |
+| Estudiantes atrapados | Las 4 personas heridas o desorientadas de la tabla de arriba | | 25 c/u |
+
+Todas las personas son monigotes con cabeza, pelo, brazos, manos y pantalón, con distintos tonos de piel y
+colores de ropa. Las paredes exteriores del edificio tienen ventanas rectangulares de vidrio (no se puede
+salir por ellas).
+
+El puntaje (máximo 300) se ve en la lista de misiones y en la pantalla de resultados. No cambia la condición
+de victoria: los monigotes con puntaje también cuentan para los 3 rescates obligatorios.
+
 ## Qué pasa durante la partida
 
 | Momento | Evento |
 |---|---|
-| 0 s | Las 24 personas hacen su rutina: clases en las aulas, gente caminando por los pasillos. |
+| 0 s | Las 27 personas hacen su rutina: clases en las aulas, gente caminando por los pasillos, el decano en su oficina. |
 | 5 s | **Alarma.** Luces rojas, corte de luz, señales de salida en modo emergencia, se encienden 2 fuegos (Aula 1 y Laboratorio). La gente evacúa. |
 | ~25 s | El fuego se propaga a otro foco del Aula 1 y del Laboratorio. El humo empieza a pasar a la escalera. |
 | 25 s | **Derrumbe** frente a la salida principal: la señal se pone roja y la gente recalcula su ruta hacia la salida de emergencia. |
@@ -88,7 +110,7 @@ La lista de misiones aparece arriba a la derecha desde que suena la alarma.
 ### 2. Personas
 | Requerimiento | Implementación |
 |---|---|
-| 20+ personas con NavMesh en distintas aulas y pisos | 24 personas (`Personas` + `PersonasEdificio/Piso_1..4`), `NavMeshAgent` + `PersonaEvacuando.cs`. Generadas con `GeneradorPersonas.cs`. |
+| 20+ personas con NavMesh en distintas aulas y pisos | 27 personas (`Personas` + `PersonasEdificio/Piso_1..4` + `PersonasEdificio/Especiales`), `NavMeshAgent` + `PersonaEvacuando.cs`. Generadas con `GeneradorPersonas.cs` y `GeneradorOficinaDecano.cs`. |
 | Actividad previa a la alarma | `PersonaEvacuando`: rutina "en clase" (puntos dentro del aula) o "caminante" (pasillo → aula → pasillo → otra aula). |
 | Evacúan al sonar la alarma | `GestorEmergencia.cs`: cada persona se registra sola y el gestor le ordena `Evacuar()`. |
 | Velocidad y ruta variadas | Velocidad de rutina y de evacuación al azar, tiempo de reacción distinto, salida elegida por longitud real del camino en el NavMesh (70 % la más cercana) y un lugar distinto en el patio. |
@@ -118,7 +140,8 @@ Assets/Scripts/
   LimiteEscenario.cs             devuelve al jugador si sale del área
   Emergencia/
     GestorEmergencia.cs          inicia la emergencia y avisa a todos
-    PersonaEvacuando.cs          rutina, evacuación, desorientada/herida, seguir al jugador
+    PersonaEvacuando.cs          rutina, evacuación, desorientada/herida, seguir al jugador, puntos
+    EtiquetaPersona.cs           cartel flotante con nombre y puntos
     Fuego.cs, ZonaHumo.cs        fuego y humo con propagación
     HumoAmbiente.cs, DanoPorHumo.cs
     LucesEdificio.cs, LucesAlarma.cs
@@ -148,6 +171,9 @@ objetos si se usa dos veces.
 | Generar extintor | Fuegos grandes, extintores, chorro y texto del HUD. |
 | Generar ruta bloqueada | Derrumbe frente a la salida principal. |
 | Generar pantalla de resultados | Panel de resultados y fin de partida. |
+| Generar oficina del decano | Oficina del decano, decano y docentes con puntaje, carteles y Bake del NavMesh. |
+| Mejorar personas | Convierte las cápsulas en monigotes (cabeza, pelo, brazos, manos, pantalón) con colores variados. |
+| Generar ventanas | Ventanas rectangulares con vidrio en todas las paredes exteriores (2 por tramo de 6 m). |
 | Aplicar balance | Aplica los valores de dificultad (ver abajo). |
 | Build Windows | Genera el ejecutable en `Builds/Windows/`. |
 

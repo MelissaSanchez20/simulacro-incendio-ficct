@@ -2,15 +2,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// Herramienta de editor: arma la planta baja de la FICCT colocando los prefabs modulares de 6 m.
-// Está en la carpeta Editor, así que Unity no la incluye en la build del juego.
-// Se usa una sola vez desde el menú FICCT > Generar planta baja y después se guarda la escena.
-//
-// Distribución (grilla de 6 m; las coordenadas son el centro de cada módulo):
-//   z 12..18  Aula 3 | Aula 4 | Zona escalera
-//   z  6..12  Pasillo (salida principal al oeste, salida de emergencia al este)
-//   z  0.. 6  Aula 1 | Aula 2 | Laboratorio
-//   Afuera: vereda al sur (z -6..0) que une la salida principal con el patio (x 36..54).
+
 public static class GeneradorPlantaBaja
 {
     const string rutaPrefabs = "Assets/Prefabs/";

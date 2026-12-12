@@ -11,7 +11,7 @@ using UnityEngine.UI;
 //   a las personas que pide GestorMisiones; si no, FRACASO;
 // - el jugador muere (SaludJugador llama a Terminar) → FRACASO;
 // - se acaba el tiempo límite → FRACASO.
-// Muestra: tiempo, personas a salvo, rescates, misiones extra y el resultado. R o el botón reinician.
+// Muestra: tiempo, personas a salvo, rescates, misiones extra, puntaje y el resultado. R o el botón reinician.
 public class PantallaResultados : MonoBehaviour
 {
     public static PantallaResultados Instancia { get; private set; }
@@ -183,10 +183,31 @@ public class PantallaResultados : MonoBehaviour
             {
                 texto.Append("   ").Append(Marca(mision.completada)).Append(mision.descripcion).Append("\n");
             }
+            AgregarPuntaje(texto, misiones);
         }
 
         texto.Append("\nPulsa R o el botón para reiniciar.");
         return texto.ToString();
+    }
+
+    // Puntaje total y el detalle de cada persona que valía puntos (rescatada o no).
+    static void AgregarPuntaje(StringBuilder texto, GestorMisiones misiones)
+    {
+        GestorEmergencia gestor = GestorEmergencia.Instancia;
+        if (gestor == null || misiones.PuntajeMaximo == 0)
+        {
+            return;
+        }
+        texto.Append("<b>Puntaje: ").Append(misiones.Puntaje).Append(" / ")
+            .Append(misiones.PuntajeMaximo).Append("</b>\n");
+        foreach (PersonaEvacuando persona in gestor.Personas)
+        {
+            if (persona.Puntos > 0)
+            {
+                texto.Append("   ").Append(Marca(persona.Rescatada)).Append(persona.NombreVisible)
+                    .Append(" (").Append(persona.Puntos).Append(" pts)\n");
+            }
+        }
     }
 
     static string Marca(bool cumplida)

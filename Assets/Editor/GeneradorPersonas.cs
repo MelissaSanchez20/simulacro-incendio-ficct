@@ -6,18 +6,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Events;
 
-// Herramienta de editor: puebla el edificio con personas y les arma la rutina previa.
-// Se usa desde el menú FICCT > Generar personas y después se guarda la escena.
-//
-// 1. Crea `SalidasEvacuacion` con un punto afuera de cada salida (principal al oeste, emergencia al este).
-// 2. Crea `PersonasEdificio` con 20 personas nuevas repartidas en los 4 pisos (24 con las 4 que ya había).
-//    Hay dos tipos de rutina:
-//    - En clase: se mueve entre 3 puntos de su aula (o laboratorio) y se queda un buen rato en cada uno.
-//    - Caminante: va por el pasillo, entra a un aula, vuelve al pasillo y entra a otra (en orden).
-// 3. A TODAS las personas de la escena (también a las 4 viejas) les asigna punto de encuentro y salidas,
-//    y les arma la rutina si no tienen una (según el aula o el pasillo donde están).
-// 4. Quita del evento de GestorEmergencia las filas "Evacuar": ahora el gestor avisa a cada persona solo.
-// Se puede usar más de una vez: no duplica personas, salidas ni rutinas.
+
 public static class GeneradorPersonas
 {
     const string rutaPrefab = "Assets/Prefabs/Persona.prefab";

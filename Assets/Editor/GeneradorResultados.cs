@@ -4,16 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Herramienta de editor para la etapa 12 (pantalla de resultados).
-// Se usa desde el menú FICCT > Generar pantalla de resultados y después se guarda la escena.
-//
-// 1. En el HUD crea el panel PantallaResultados (oculto): fondo oscuro de pantalla completa,
-//    Titulo, Detalle y BotonReiniciar.
-// 2. Crea `Resultados` dentro de Emergencia con el componente PantallaResultados y le asigna
-//    el jugador, su controlador, el punto de encuentro y las partes del panel.
-//    (El script va en un objeto aparte porque el panel empieza desactivado, y un objeto
-//    desactivado no ejecuta Update.)
-// Se puede usar más de una vez: no duplica nada.
+
 public static class GeneradorResultados
 {
     [MenuItem("FICCT/Generar pantalla de resultados")]

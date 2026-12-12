@@ -3,16 +3,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// Herramienta de editor para la etapa 8 (misiones).
-// Se usa desde el menú FICCT > Generar misiones y después se guarda la escena.
-//
-// 1. Marca como heridas a 3 personas de los pisos 3 y 4 (con la desorientada del piso 2
-//    hay 4 personas para ayudar; la misión pide rescatar 3).
-// 2. Crea el objeto `Misiones` dentro de Emergencia, con GestorMisiones y sus dos misiones extra:
-//    - PulsadorAlarma: en el pasillo de la planta baja, en la pared norte (cerca de la escalera).
-//    - Zona_RevisarAula4_Piso4: trigger que cubre el Aula 4 del piso 4.
-// 3. Crea en el HUD el texto TextoMisiones (arriba a la derecha) y se lo asigna al gestor.
-// Se puede usar más de una vez: no duplica nada.
+
 public static class GeneradorMisiones
 {
     const string rutaPrefabPulsador = "Assets/Prefabs/Marcador_Alarma.prefab";

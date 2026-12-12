@@ -2,17 +2,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// Herramienta de editor para la etapa 9 (propagación de fuego y humo + daño por humo).
-// Se usa desde el menú FICCT > Generar propagación y después se guarda la escena.
-//
-// 1. Crea `Propagacion` dentro de Emergencia con 4 fuegos nuevos (apagados) y arma las cadenas:
-//      Fuego_1 (Aula 1) → Fuego_Aula1_B → Fuego_Pasillo
-//      Fuego_2 (Laboratorio) → Fuego_Laboratorio_B → Fuego_Laboratorio_Piso2 (el fuego sube)
-//    Ningún fuego nuevo queda delante de una puerta (su NavMeshObstacle la taparía).
-// 2. Crea las zonas de humo: Piso_1..4 y Escalera. El humo sube:
-//      Piso_1 → Escalera → Piso_2 → Piso_3 → Piso_4
-// 3. Agrega DanoPorHumo al Jugador.
-// Se puede usar más de una vez: no duplica nada.
+
 public static class GeneradorPropagacion
 {
     const string rutaPrefabFuego = "Assets/Prefabs/Fuego.prefab";

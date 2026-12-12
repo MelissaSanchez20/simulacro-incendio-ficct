@@ -7,6 +7,8 @@ using UnityEngine;
 // - Misión principal: rescatar a cierta cantidad de personas (heridas o desorientadas) guiándolas con E.
 //   El número sale de GestorEmergencia.CantidadRescatadas.
 // - Misiones extra: cada objeto de misión (PulsadorAlarma, RevisarAula) llama a Completar(id).
+// - Puntaje: cada persona con puntos (decano 100, docentes 50, estudiantes atrapados 25) los suma
+//   al quedar rescatada. Solo se muestra: no cambia la condición de victoria.
 // La pantalla de resultados (etapa 12) lee de aquí qué se cumplió.
 public class GestorMisiones : MonoBehaviour
 {
@@ -55,6 +57,25 @@ public class GestorMisiones : MonoBehaviour
             }
             return cantidad;
         }
+    }
+
+    // Puntos de las personas rescatadas y el total posible (si se rescatara a todas las que valen puntos).
+    public int Puntaje => SumarPuntos(true);
+    public int PuntajeMaximo => SumarPuntos(false);
+
+    int SumarPuntos(bool soloRescatadas)
+    {
+        GestorEmergencia gestor = GestorEmergencia.Instancia;
+        if (gestor == null)
+        {
+            return 0;
+        }
+        int total = 0;
+        foreach (PersonaEvacuando persona in gestor.Personas)
+        {
+            total += soloRescatadas ? persona.PuntosObtenidos : persona.Puntos;
+        }
+        return total;
     }
 
     public bool TodasCompletas => RescatesCompletos && MisionesExtraCompletadas == misionesExtra.Count;
@@ -109,6 +130,11 @@ public class GestorMisiones : MonoBehaviour
         foreach (MisionExtra mision in misionesExtra)
         {
             AgregarLinea(mision.descripcion, mision.completada);
+        }
+        int maximo = PuntajeMaximo;
+        if (maximo > 0)
+        {
+            texto.Append("<b>PUNTAJE: ").Append(Puntaje).Append(" / ").Append(maximo).Append("</b>\n");
         }
         textoMisiones.text = texto.ToString();
     }
