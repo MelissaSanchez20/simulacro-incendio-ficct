@@ -18,6 +18,25 @@ public class GestorEmergencia : MonoBehaviour
 
     public bool EmergenciaIniciada { get; private set; }
     public int CantidadPersonas => personas.Count;
+    // De solo lectura: otros scripts (InteraccionJugador, misiones) pueden recorrerla pero no cambiarla.
+    public IReadOnlyList<PersonaEvacuando> Personas => personas;
+
+    // Cuántas personas guió el jugador hasta una salida.
+    public int CantidadRescatadas
+    {
+        get
+        {
+            int cantidad = 0;
+            foreach (PersonaEvacuando persona in personas)
+            {
+                if (persona.Rescatada)
+                {
+                    cantidad++;
+                }
+            }
+            return cantidad;
+        }
+    }
 
     // Cuántas personas ya llegaron al punto de encuentro (para la pantalla de resultados).
     public int CantidadASalvo

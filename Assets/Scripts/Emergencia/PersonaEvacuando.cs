@@ -9,9 +9,13 @@ using UnityEngine.AI;
 // 4. Hacia el punto de encuentro y, al llegar, a salvo.
 // Cada persona elige al azar su velocidad, su tiempo de reacción y su salida: así no se mueven todas iguales.
 // Se registra sola en GestorEmergencia: no hace falta agregarla al UnityEvent.
+//
+// Persona desorientada: al sonar la alarma NO evacúa. Se queda en el lugar mirando a los lados
+// (y se pinta de amarillo) hasta que el jugador la encuentra y pulsa E (InteraccionJugador).
+// Entonces lo sigue; al llegar cerca de una salida queda rescatada y sigue sola al punto de encuentro.
 public class PersonaEvacuando : MonoBehaviour
 {
-    enum Fase { Rutina, Reaccionando, HaciaSalida, HaciaPuntoEncuentro, ASalvo }
+    enum Fase { Rutina, Reaccionando, HaciaSalida, HaciaPuntoEncuentro, ASalvo, Desorientada, Siguiendo }
 
     [Header("Referencias")]
     [SerializeField] Transform puntoEncuentro;
@@ -39,24 +43,46 @@ public class PersonaEvacuando : MonoBehaviour
     [SerializeField] float radioPuntoEncuentro = 3f;
     [SerializeField] float distanciaLlegada = 1.2f;
 
+    [Header("Desorientada")]
+    [Tooltip("Al sonar la alarma no evacúa sola: espera a que el jugador la guíe (tecla E).")]
+    [SerializeField] bool desorientada;
+    [SerializeField] Color colorDesorientada = new Color(1f, 0.85f, 0.1f);
+    [SerializeField] float velocidadGiro = 70f;          // grados por segundo mientras mira a los lados
+    [SerializeField] float distanciaAlGuia = 1.8f;       // se detiene a esta distancia del jugador
+    [SerializeField] float velocidadSiguiendo = 4.5f;
+    [Tooltip("A esta distancia de una salida queda rescatada y sigue sola al punto de encuentro.")]
+    [SerializeField] float distanciaRescate = 3f;
+
     [Header("Animación")]
     [SerializeField] float alturaRebote = 0.12f;
     [SerializeField] float pasosPorSegundo = 3f;
 
+    // Cada cuánto se vuelve a pedir el camino hacia el jugador (cada frame sería un gasto innecesario).
+    const float intervaloSeguir = 0.2f;
+    static readonly int idColorBase = Shader.PropertyToID("_BaseColor");
+
     NavMeshAgent agente;
     Vector3 posicionCuerpo;
     Fase fase = Fase.Rutina;
-    float temporizador;   // espera en la rutina o tiempo de reacción, según la fase
+    float temporizador;   // espera en la rutina, tiempo de reacción o intervalo al seguir, según la fase
     int indiceRutina = -1;
     float velocidadEvacuacion;
+    float distanciaDetencionOriginal;
+    Transform guia;
 
     public bool ASalvo => fase == Fase.ASalvo;
     public bool Evacuando => fase != Fase.Rutina;
+    public bool EsDesorientada => desorientada;
+    // Está esperando que el jugador la guíe (desorientada, alarma ya sonó, nadie la guía todavía).
+    public bool NecesitaAyuda => fase == Fase.Desorientada;
+    public bool SiguiendoAlJugador => fase == Fase.Siguiendo;
+    public bool Rescatada { get; private set; }
 
     void Awake()
     {
         agente = GetComponent<NavMeshAgent>();
         posicionCuerpo = cuerpo.localPosition;
+        distanciaDetencionOriginal = agente.stoppingDistance;
 
         if (puntoEncuentro == null)
         {
@@ -103,9 +129,35 @@ public class PersonaEvacuando : MonoBehaviour
         {
             return;
         }
+        agente.ResetPath();   // se frena: la persona se da cuenta de lo que pasa
+
+        if (desorientada)
+        {
+            fase = Fase.Desorientada;
+            // Mientras está quieta la giramos nosotros; el agente no debe pisar esa rotación.
+            agente.updateRotation = false;
+            PintarCuerpo(colorDesorientada);
+            return;
+        }
+
         fase = Fase.Reaccionando;
         temporizador = Random.Range(reaccionMinima, reaccionMaxima);
-        agente.ResetPath();   // se frena: la persona se da cuenta de lo que pasa
+    }
+
+    // La llama InteraccionJugador cuando el jugador pulsa E frente a esta persona.
+    public void SeguirA(Transform nuevoGuia)
+    {
+        if (!NecesitaAyuda)
+        {
+            return;
+        }
+        guia = nuevoGuia;
+        fase = Fase.Siguiendo;
+        temporizador = 0f;
+        agente.updateRotation = true;
+        agente.speed = velocidadSiguiendo;
+        // stoppingDistance: el agente se frena a esa distancia del destino (no se mete encima del jugador).
+        agente.stoppingDistance = distanciaAlGuia;
     }
 
     void Update()
@@ -140,9 +192,83 @@ public class PersonaEvacuando : MonoBehaviour
                     fase = Fase.ASalvo;
                 }
                 break;
+
+            case Fase.Desorientada:
+                // Gira despacio, como buscando por dónde salir.
+                transform.Rotate(0f, velocidadGiro * Time.deltaTime, 0f);
+                break;
+
+            case Fase.Siguiendo:
+                ActualizarSeguimiento();
+                break;
         }
 
         AnimarCuerpo();
+    }
+
+    void ActualizarSeguimiento()
+    {
+        if (CercaDeUnaSalida())
+        {
+            // Ya está fuera de peligro: el resto del camino lo hace sola.
+            Rescatada = true;
+            guia = null;
+            agente.stoppingDistance = distanciaDetencionOriginal;
+            agente.speed = velocidadEvacuacion;
+            PintarCuerpo(Color.white);
+            IrAlPuntoDeEncuentro();
+            return;
+        }
+
+        if (guia == null)
+        {
+            return;
+        }
+
+        temporizador -= Time.deltaTime;
+        if (temporizador <= 0f)
+        {
+            temporizador = intervaloSeguir;
+            agente.SetDestination(guia.position);
+        }
+    }
+
+    bool CercaDeUnaSalida()
+    {
+        if (salidas == null)
+        {
+            return false;
+        }
+        foreach (Transform salida in salidas)
+        {
+            if (salida == null)
+            {
+                continue;
+            }
+            Vector3 diferencia = salida.position - transform.position;
+            bool mismoPiso = Mathf.Abs(diferencia.y) < 1.5f;
+            diferencia.y = 0f;
+            if (mismoPiso && diferencia.magnitude <= distanciaRescate)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Cambia el color solo de esta persona (MaterialPropertyBlock), sin tocar el material compartido.
+    // Color.white devuelve el color normal, porque el material multiplica su textura por _BaseColor.
+    void PintarCuerpo(Color color)
+    {
+        Renderer render = cuerpo.GetComponent<Renderer>();
+        if (render == null)
+        {
+            return;
+        }
+        MaterialPropertyBlock bloque = new MaterialPropertyBlock();
+        render.GetPropertyBlock(bloque);
+        bloque.SetColor(idColorBase, color);
+        render.SetPropertyBlock(bloque);
     }
 
     void ActualizarRutina()
