@@ -16,6 +16,13 @@ Proyecto del 2.º parcial: la base construida en clase (simulacro de evacuación
 2. Pulsar Play (o ejecutar la build de Windows).
 3. A los 5 segundos empieza la emergencia: alarma, luces rojas, corte de luz, fuego y humo.
 
+### Build de Windows
+
+- En Unity: menú **FICCT > Build Windows** (`Assets/Editor/BuildWindows.cs`). Genera
+  `Builds/Windows/SimulacroFICCT.exe` y abre la carpeta.
+- Para jugar sin Unity se necesita **toda** la carpeta `Builds/Windows` (el .exe solo no funciona).
+- La carpeta `Builds/` no se sube al repositorio (está en `.gitignore`).
+
 ### Controles
 
 | Tecla | Acción |
@@ -132,6 +139,7 @@ objetos si se usa dos veces.
 | Generar ruta bloqueada | Derrumbe frente a la salida principal. |
 | Generar pantalla de resultados | Panel de resultados y fin de partida. |
 | Aplicar balance | Aplica los valores de dificultad (ver abajo). |
+| Build Windows | Genera el ejecutable en `Builds/Windows/`. |
 
 ## Balance
 
