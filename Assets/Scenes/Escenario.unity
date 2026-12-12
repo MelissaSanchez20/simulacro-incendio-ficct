@@ -14470,6 +14470,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2064317019}
     - target: {fileID: 7361925401779139280, guid: 58601f18ae2ea455d8a6ba6e6fd03014, type: 3}
+      propertyPath: velocidadHerida
+      value: 2.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 7361925401779139280, guid: 58601f18ae2ea455d8a6ba6e6fd03014, type: 3}
       propertyPath: salidas.Array.size
       value: 2
       objectReference: {fileID: 0}
@@ -61466,7 +61470,7 @@ MonoBehaviour:
   detalle: {fileID: 763987036}
   botonReiniciar: {fileID: 162299948}
   radioLlegada: 8
-  tiempoLimite: 300
+  tiempoLimite: 360
   colorExito: {r: 0.4, g: 1, b: 0.4, a: 1}
   colorFracaso: {r: 1, g: 0.35, b: 0.3, a: 1}
 --- !u!1 &1387992284
@@ -78082,6 +78086,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2064317019}
     - target: {fileID: 7361925401779139280, guid: 58601f18ae2ea455d8a6ba6e6fd03014, type: 3}
+      propertyPath: velocidadHerida
+      value: 2.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 7361925401779139280, guid: 58601f18ae2ea455d8a6ba6e6fd03014, type: 3}
       propertyPath: salidas.Array.size
       value: 2
       objectReference: {fileID: 0}
@@ -79377,6 +79385,10 @@ PrefabInstance:
       propertyPath: puntoEncuentro
       value: 
       objectReference: {fileID: 2064317019}
+    - target: {fileID: 7361925401779139280, guid: 58601f18ae2ea455d8a6ba6e6fd03014, type: 3}
+      propertyPath: velocidadHerida
+      value: 2.6
+      objectReference: {fileID: 0}
     - target: {fileID: 7361925401779139280, guid: 58601f18ae2ea455d8a6ba6e6fd03014, type: 3}
       propertyPath: salidas.Array.size
       value: 2
@@ -92432,7 +92444,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DanoPorHumo
   salud: {fileID: 1985606573}
   controlador: {fileID: 1985606570}
-  danoPorSegundo: 5
+  danoPorSegundo: 3.5
   multiplicadorAgachado: 0.25
   densidadMinimaDano: 0.05
   alturaCabeza: 0.6
