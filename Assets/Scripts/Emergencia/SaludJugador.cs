@@ -23,6 +23,7 @@ public class SaludJugador : MonoBehaviour
     float vida;
     float tiempoEnLlamas;   // segundos que le quedan ardiendo
     bool derrotado;
+    string causa = "Te quemaste con el fuego";   // se muestra en la pantalla de resultados
  
     void Start()
     {
@@ -36,15 +37,17 @@ public class SaludJugador : MonoBehaviour
     public void Prender()
     {
         tiempoEnLlamas = segundosEnLlamas;
+        causa = "Te quemaste con el fuego";
     }
  
     // Daño directo (por ejemplo, el humo: DanoPorHumo). La cantidad ya viene multiplicada por Time.deltaTime.
-    public void RecibirDano(float cantidad)
+    public void RecibirDano(float cantidad, string motivo = "El humo te asfixió")
     {
         if (derrotado)
         {
             return;
         }
+        causa = motivo;
         vida -= cantidad;
         barraVida.value = vida;
         if (vida <= 0f)
@@ -58,7 +61,8 @@ public class SaludJugador : MonoBehaviour
         if (derrotado)
         {
             // Con R se vuelve a cargar la escena desde el principio.
-            if (Keyboard.current.rKey.wasPressedThisFrame)
+            // (Si hay pantalla de resultados, el reinicio lo maneja ella.)
+            if (PantallaResultados.Instancia == null && Keyboard.current.rKey.wasPressedThisFrame)
             {
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
             }
@@ -116,7 +120,16 @@ public class SaludJugador : MonoBehaviour
         controlador.enabled = false;   // ya no se mueve, y su OnDisable libera el ratón
         llamasEnVista.Stop();
         sonidoQuemadura.Stop();
-        mensajeFinal.SetActive(true);
-        Debug.Log("El jugador se quemó.");
+        Debug.Log("El jugador perdió: " + causa);
+
+        // Con pantalla de resultados se muestra el resumen; si no, el mensaje viejo.
+        if (PantallaResultados.Instancia != null)
+        {
+            PantallaResultados.Instancia.Terminar(false, causa);
+        }
+        else
+        {
+            mensajeFinal.SetActive(true);
+        }
     }
 }
