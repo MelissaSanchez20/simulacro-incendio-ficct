@@ -10,6 +10,16 @@ Proyecto del 2.º parcial: la base construida en clase (simulacro de evacuación
 - **Escena:** `Assets/Scenes/Escenario.unity`
 - **Paquetes clave:** Input System, AI Navigation (NavMesh), Shader Graph, ProBuilder, TextMesh Pro
 
+## Descargas
+
+| Qué | Dónde |
+|---|---|
+| Juego para Windows (zip) | [Releases del repositorio](https://github.com/MelissaSanchez20/simulacro-incendio-ficct/releases/latest) → `SimulacroFICCT_Windows.zip` |
+| Video de una partida completa (2–3 min) | PENDIENTE: pegar aquí el enlace al video |
+
+Para jugar: descargar el zip, hacer clic derecho → **Extraer todo…** y abrir `SimulacroFICCT.exe`
+desde la carpeta extraída (no funciona abriéndolo directamente dentro del zip).
+
 ## Cómo jugar
 
 1. Abrir el proyecto con Unity 6000.4.9f1 y la escena `Assets/Scenes/Escenario.unity`.
