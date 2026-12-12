@@ -121,8 +121,8 @@ public class ZonaHumo : MonoBehaviour
         }
     }
 
-    // Cubo gris en la vista Scene: más opaco cuanto más humo hay (en Play).
-    void OnDrawGizmos()
+    // Cubo gris en la vista Scene, solo con la zona seleccionada (así no tapa la vista): más opaco cuanto más humo hay.
+    void OnDrawGizmosSelected()
     {
         Gizmos.color = new Color(0.5f, 0.5f, 0.5f, 0.08f + 0.4f * Densidad);
         Gizmos.DrawCube(transform.position, tamano);

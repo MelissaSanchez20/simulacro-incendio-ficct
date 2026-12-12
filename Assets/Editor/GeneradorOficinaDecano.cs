@@ -15,8 +15,10 @@ public static class GeneradorOficinaDecano
     // Colores de piel y de ropa.
     static readonly Color pielMorena = new Color(0.36f, 0.22f, 0.13f);
     static readonly Color pielClara = new Color(0.96f, 0.8f, 0.69f);
-    static readonly Color pielTriguena = new Color(0.78f, 0.57f, 0.4f);
-    static readonly Color trajeDecano = new Color(0.13f, 0.15f, 0.24f);
+    static readonly Color pielTriguena = new Color(0.9f, 0.71f, 0.57f);   // clara: solo el decano es moreno
+    static readonly Color trajeDecano = new Color(0.13f, 0.15f, 0.24f);   // la silla de la oficina
+    public static readonly Color camisaDecano = new Color(0.95f, 0.95f, 0.93f);
+    public static readonly Color pantalonDecano = new Color(0.15f, 0.25f, 0.55f);
     static readonly Color camisaAzul = new Color(0.2f, 0.42f, 0.8f);
     static readonly Color camisaVerde = new Color(0.2f, 0.55f, 0.3f);
     static readonly Color rojoCorbata = new Color(0.7f, 0.08f, 0.1f);
@@ -300,7 +302,7 @@ public static class GeneradorOficinaDecano
                 nombreObjeto = "Decano", nombreVisible = "Decano", puntos = 100, herido = false,
                 posicion = new Vector3(3f, 0f, 20f),
                 rutina = new[] { new Vector3(3f, 0f, 20f), new Vector3(1.2f, 0f, 22.8f), new Vector3(4.5f, 0f, 19.5f) },
-                piel = pielMorena, ropa = trajeDecano, corbata = true,
+                piel = pielMorena, ropa = camisaDecano, corbata = true,
             },
             new Monigote
             {
@@ -414,9 +416,9 @@ public static class GeneradorOficinaDecano
         Material ropa = ConstructorMonigote.ObtenerMaterial("Mat_Ropa_" + monigote.nombreObjeto, monigote.ropa);
         Material piel = ConstructorMonigote.ObtenerMaterial("Mat_Piel_" + monigote.nombreObjeto, monigote.piel);
         Material pelo = ConstructorMonigote.ObtenerMaterial("Mat_Pelo_Negro", new Color(0.06f, 0.05f, 0.05f));
-        // El decano lleva el pantalón del traje; los docentes, un pantalón oscuro.
+        // El decano lleva camisa blanca y pantalón azul; los docentes, un pantalón oscuro.
         Material pantalon = monigote.corbata
-            ? ropa
+            ? ConstructorMonigote.ObtenerMaterial("Mat_Pantalon_Decano", pantalonDecano)
             : ConstructorMonigote.ObtenerMaterial("Mat_Pantalon_Docente", new Color(0.2f, 0.2f, 0.25f));
         Material corbata = monigote.corbata ? ConstructorMonigote.ObtenerMaterial("Mat_Corbata", rojoCorbata) : null;
         ConstructorMonigote.Armar(persona, ropa, piel, pelo, pantalon, corbata);

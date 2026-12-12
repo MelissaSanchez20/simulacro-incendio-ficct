@@ -5,10 +5,11 @@ using UnityEngine;
 
 public static class MejorarPersonas
 {
-    static readonly Color[] pieles =
+    // Solo tonos de piel claros: el único moreno es el decano (GeneradorOficinaDecano).
+    public static readonly Color[] pieles =
     {
-        new Color(0.96f, 0.8f, 0.69f), new Color(0.87f, 0.67f, 0.5f),
-        new Color(0.72f, 0.52f, 0.36f), new Color(0.45f, 0.3f, 0.2f),
+        new Color(0.96f, 0.8f, 0.69f), new Color(0.93f, 0.76f, 0.64f),
+        new Color(0.9f, 0.71f, 0.57f), new Color(0.85f, 0.66f, 0.52f),
     };
     static readonly Color[] camisas =
     {
@@ -66,7 +67,7 @@ public static class MejorarPersonas
                 Material piel = cabeza.GetComponent<Renderer>().sharedMaterial;
                 bool deTraje = cuerpo.Find("Corbata") != null;
                 Material pantalon = deTraje
-                    ? cuerpo.GetComponent<Renderer>().sharedMaterial
+                    ? ConstructorMonigote.ObtenerMaterial("Mat_Pantalon_Decano", GeneradorOficinaDecano.pantalonDecano)
                     : Paleta("Mat_Pantalon_", pantalones, semilla / 5);
                 ConstructorMonigote.Armar(persona, null, piel, pelo, pantalon, null);
                 especiales++;
@@ -89,14 +90,14 @@ public static class MejorarPersonas
     }
 
     // Material de la paleta según el índice: Mat_Camisa_1, Mat_Camisa_2...
-    static Material Paleta(string prefijo, Color[] colores, int indice)
+    public static Material Paleta(string prefijo, Color[] colores, int indice)
     {
         int i = Mathf.Abs(indice) % colores.Length;
         return ConstructorMonigote.ObtenerMaterial(prefijo + (i + 1), colores[i]);
     }
 
     // Un número fijo a partir del nombre (string.GetHashCode puede cambiar entre ejecuciones).
-    static int Semilla(string nombre)
+    public static int Semilla(string nombre)
     {
         int valor = 17;
         foreach (char letra in nombre)

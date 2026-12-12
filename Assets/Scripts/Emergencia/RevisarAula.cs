@@ -33,8 +33,8 @@ public class RevisarAula : MonoBehaviour
         }
     }
 
-    // Dibuja la zona en la vista Scene (no se ve en el juego).
-    void OnDrawGizmos()
+    // Dibuja la zona en la vista Scene solo al seleccionarla (no se ve en el juego).
+    void OnDrawGizmosSelected()
     {
         BoxCollider caja = GetComponent<BoxCollider>();
         if (caja == null)

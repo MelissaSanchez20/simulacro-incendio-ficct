@@ -105,6 +105,13 @@ public static class ConstructorMonigote
         Material material = AssetDatabase.LoadAssetAtPath<Material>(ruta);
         if (material != null)
         {
+            // Si el color del código cambió, el material que ya existía se actualiza.
+            if (material.GetColor("_BaseColor") != color)
+            {
+                Undo.RecordObject(material, "Color de material");
+                material.SetColor("_BaseColor", color);
+                EditorUtility.SetDirty(material);
+            }
             return material;
         }
         if (!AssetDatabase.IsValidFolder(rutaMateriales))
