@@ -2,9 +2,10 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Interacción del jugador con las personas que necesitan ayuda (tecla E).
-// Busca a la persona desorientada más cercana que esté delante del jugador; si la encuentra,
-// muestra el aviso "Pulsa E" y, al pulsar E, la persona empieza a seguir al jugador.
+// Interacción del jugador con la tecla E:
+// - personas que necesitan ayuda (desorientadas o heridas): al pulsar E empiezan a seguir al jugador;
+// - pulsadores de alarma (misión extra): al pulsar E se activan.
+// Busca lo más cercano que esté delante del jugador y muestra el aviso "Pulsa E..." correspondiente.
 // No usa Raycast: recorre la lista de personas del GestorEmergencia (son pocas)
 // y mide distancia y ángulo, así no depende de los colliders de las personas.
 public class InteraccionJugador : MonoBehaviour
@@ -25,6 +26,7 @@ public class InteraccionJugador : MonoBehaviour
     [SerializeField] float segundosMensajeTeSigue = 3f;
 
     float tiempoMensaje;   // segundos que le quedan al mensaje "te sigue"
+    PulsadorAlarma[] pulsadores;
 
     void Awake()
     {
@@ -37,6 +39,12 @@ public class InteraccionJugador : MonoBehaviour
             controlador = GetComponent<ControladorPrimeraPersona>();
         }
         MostrarAviso("");
+    }
+
+    void Start()
+    {
+        // Los pulsadores no aparecen ni desaparecen durante el juego: basta buscarlos una vez.
+        pulsadores = FindObjectsByType<PulsadorAlarma>();
     }
 
     void Update()
@@ -55,15 +63,67 @@ public class InteraccionJugador : MonoBehaviour
             return;
         }
 
-        PersonaEvacuando persona = BuscarPersonaQueNecesitaAyuda();
-        MostrarAviso(persona != null ? mensajeAyudar : "");
-
         bool pulsoE = Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
-        if (persona != null && pulsoE)
+
+        // Primero las personas: ayudar a alguien es más urgente que un pulsador.
+        PersonaEvacuando persona = BuscarPersonaQueNecesitaAyuda();
+        if (persona != null)
         {
-            persona.SeguirA(transform);
-            tiempoMensaje = segundosMensajeTeSigue;
+            MostrarAviso(mensajeAyudar);
+            if (pulsoE)
+            {
+                persona.SeguirA(transform);
+                tiempoMensaje = segundosMensajeTeSigue;
+            }
+            return;
         }
+
+        PulsadorAlarma pulsador = BuscarPulsador();
+        if (pulsador != null)
+        {
+            MostrarAviso(pulsador.MensajeInteraccion);
+            if (pulsoE)
+            {
+                pulsador.Activar();
+            }
+            return;
+        }
+
+        MostrarAviso("");
+    }
+
+    PulsadorAlarma BuscarPulsador()
+    {
+        if (pulsadores == null)
+        {
+            return null;
+        }
+        foreach (PulsadorAlarma pulsador in pulsadores)
+        {
+            if (pulsador.SePuedeActivar && EstaAlAlcance(pulsador.transform.position))
+            {
+                return pulsador;
+            }
+        }
+        return null;
+    }
+
+    // Cerca (distanciaMaxima), en el mismo piso y delante de la mirada del jugador.
+    bool EstaAlAlcance(Vector3 posicion)
+    {
+        if (camara == null)
+        {
+            return false;
+        }
+        Vector3 haciaObjeto = posicion - transform.position;
+        if (Mathf.Abs(haciaObjeto.y) > 2f)
+        {
+            return false;
+        }
+        haciaObjeto.y = 0f;
+        Vector3 mirada = camara.forward;
+        mirada.y = 0f;
+        return haciaObjeto.magnitude <= distanciaMaxima && Vector3.Angle(mirada, haciaObjeto) <= anguloMaximo;
     }
 
     PersonaEvacuando BuscarPersonaQueNecesitaAyuda()

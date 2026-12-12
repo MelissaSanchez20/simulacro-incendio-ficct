@@ -13,9 +13,11 @@ using UnityEngine.AI;
 // Persona desorientada: al sonar la alarma NO evacúa. Se queda en el lugar mirando a los lados
 // (y se pinta de amarillo) hasta que el jugador la encuentra y pulsa E (InteraccionJugador).
 // Entonces lo sigue; al llegar cerca de una salida queda rescatada y sigue sola al punto de encuentro.
+// Persona herida (atrapada): igual que la desorientada, pero no hace rutina (está quieta desde el
+// principio), se pinta de naranja y al seguir al jugador camina más despacio.
 public class PersonaEvacuando : MonoBehaviour
 {
-    enum Fase { Rutina, Reaccionando, HaciaSalida, HaciaPuntoEncuentro, ASalvo, Desorientada, Siguiendo }
+    enum Fase { Rutina, Reaccionando, HaciaSalida, HaciaPuntoEncuentro, ASalvo, EsperandoAyuda, Siguiendo }
 
     [Header("Referencias")]
     [SerializeField] Transform puntoEncuentro;
@@ -53,6 +55,12 @@ public class PersonaEvacuando : MonoBehaviour
     [Tooltip("A esta distancia de una salida queda rescatada y sigue sola al punto de encuentro.")]
     [SerializeField] float distanciaRescate = 3f;
 
+    [Header("Herida")]
+    [Tooltip("Está herida: no se mueve sola, espera ayuda y sigue al jugador despacio.")]
+    [SerializeField] bool herida;
+    [SerializeField] Color colorHerida = new Color(1f, 0.45f, 0.1f);
+    [SerializeField] float velocidadHerida = 2.2f;
+
     [Header("Animación")]
     [SerializeField] float alturaRebote = 0.12f;
     [SerializeField] float pasosPorSegundo = 3f;
@@ -73,8 +81,9 @@ public class PersonaEvacuando : MonoBehaviour
     public bool ASalvo => fase == Fase.ASalvo;
     public bool Evacuando => fase != Fase.Rutina;
     public bool EsDesorientada => desorientada;
-    // Está esperando que el jugador la guíe (desorientada, alarma ya sonó, nadie la guía todavía).
-    public bool NecesitaAyuda => fase == Fase.Desorientada;
+    public bool EsHerida => herida;
+    // Está esperando que el jugador la guíe (desorientada o herida, alarma ya sonó, nadie la guía todavía).
+    public bool NecesitaAyuda => fase == Fase.EsperandoAyuda;
     public bool SiguiendoAlJugador => fase == Fase.Siguiendo;
     public bool Rescatada { get; private set; }
 
@@ -131,12 +140,12 @@ public class PersonaEvacuando : MonoBehaviour
         }
         agente.ResetPath();   // se frena: la persona se da cuenta de lo que pasa
 
-        if (desorientada)
+        if (desorientada || herida)
         {
-            fase = Fase.Desorientada;
+            fase = Fase.EsperandoAyuda;
             // Mientras está quieta la giramos nosotros; el agente no debe pisar esa rotación.
             agente.updateRotation = false;
-            PintarCuerpo(colorDesorientada);
+            PintarCuerpo(herida ? colorHerida : colorDesorientada);
             return;
         }
 
@@ -155,7 +164,7 @@ public class PersonaEvacuando : MonoBehaviour
         fase = Fase.Siguiendo;
         temporizador = 0f;
         agente.updateRotation = true;
-        agente.speed = velocidadSiguiendo;
+        agente.speed = herida ? velocidadHerida : velocidadSiguiendo;
         // stoppingDistance: el agente se frena a esa distancia del destino (no se mete encima del jugador).
         agente.stoppingDistance = distanciaAlGuia;
     }
@@ -193,9 +202,12 @@ public class PersonaEvacuando : MonoBehaviour
                 }
                 break;
 
-            case Fase.Desorientada:
-                // Gira despacio, como buscando por dónde salir.
-                transform.Rotate(0f, velocidadGiro * Time.deltaTime, 0f);
+            case Fase.EsperandoAyuda:
+                // La desorientada gira despacio, como buscando por dónde salir; la herida se queda quieta.
+                if (!herida)
+                {
+                    transform.Rotate(0f, velocidadGiro * Time.deltaTime, 0f);
+                }
                 break;
 
             case Fase.Siguiendo:
@@ -273,7 +285,8 @@ public class PersonaEvacuando : MonoBehaviour
 
     void ActualizarRutina()
     {
-        if (puntosRutina == null || puntosRutina.Length == 0)
+        // La herida no puede caminar sola: se queda donde está.
+        if (herida || puntosRutina == null || puntosRutina.Length == 0)
         {
             return;
         }
